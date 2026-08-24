@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}Stock | Inventrax{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-lg-5">
+
+    <div class="page-header">
+
+        <div>
+            <span class="eyebrow">INVENTORY CONTROL</span>
+
+            <h1>Stock Management</h1>
+
+            <p>
+                Manage products, quantities, pricing and stock thresholds.
+            </p>
+        </div>
+
+        <button
+            class="btn btn-primary rounded-pill"
+            data-bs-toggle="modal"
+            data-bs-target="#stockModal">
+
+            <i class="bi bi-plus-lg me-2"></i>
+            Add Product
+
+        </button>
+
+    </div>
+
+
+    <!-- SEARCH -->
+
+    <form class="search-panel" method="get">
+
+        <div class="search-box">
+
+            <i class="bi bi-search"></i>
+
+            <input
+                name="q"
+                value="{{ search }}"
+                type="search"
+                placeholder="Search products by name or category...">
+
+        </div>
+
+    </form>
+
+
+    <!-- STOCK TABLE -->
+
+    <div class="data-card">
+
+        <div class="table-responsive">
+
+            <table class="table modern-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Minimum</th>
+                        <th>Status</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for product in products %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ product.product_name }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ product.category }}
+                        </td>
+
+                        <td>
+                            {{ product.quantity }}
+                        </td>
+
+                        <td>
+                            {{ product.price|money }}
+                        </td>
+
+                        <td>
+                            {{ product.minimum_stock }}
+                        </td>
+
+                        <td>
+
+                            {% if product.quantity <= product.minimum_stock %}
+
+                            <span class="status-badge danger">
+                                Low Stock
+                            </span>
+
+                            {% else %}
+
+                            <span class="status-badge success">
+                                In Stock
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td
+                            colspan="6"
+                            class="text-center py-5">
+
+                            No products found.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ADD / UPDATE PRODUCT MODAL -->
+
+<div
+    class="modal fade"
+    id="stockModal"
+    tabindex="-1">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content dark-modal">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Add / Update Product
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <form id="stockForm">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label>
+                                Product Name
+                            </label>
+
+                            <input
+                                id="productName"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label>
+                                Category
+                            </label>
+
+                            <input
+                                id="productCategory"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label>
+                                Quantity
+                            </label>
+
+                            <input
+                                id="productQuantity"
+                                type="number"
+                                min="0"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label>
+                                Price
+                            </label>
+
+                            <input
+                                id="productPrice"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label>
+                                Minimum Stock
+                            </label>
+
+                            <input
+                                id="productMinimum"
+                                type="number"
+                                min="0"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer px-0 pb-0 mt-4">
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary rounded-pill"
+                            data-bs-dismiss="modal">
+
+                            Cancel
+
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary rounded-pill">
+
+                            Save Product
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

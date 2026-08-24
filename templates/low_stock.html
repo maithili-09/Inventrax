@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Low Stock | Inventrax{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-lg-5">
+
+    <div class="page-header">
+
+        <div>
+
+            <span class="eyebrow">
+                ATTENTION REQUIRED
+            </span>
+
+            <h1>Low Stock</h1>
+
+            <p>
+                Products at or below their minimum stock level.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="alert-panel">
+
+        <i class="bi bi-exclamation-triangle"></i>
+
+        <div>
+
+            <strong>
+                Inventory alert
+            </strong>
+
+            <p>
+                When a product reaches its minimum stock level,
+                Inventrax displays it here.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="data-card">
+
+        <div class="table-responsive">
+
+            <table class="table modern-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Current Quantity</th>
+                        <th>Minimum</th>
+                        <th>Status</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for product in products %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ product.product_name }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ product.category }}
+                        </td>
+
+                        <td>
+                            {{ product.quantity }}
+                        </td>
+
+                        <td>
+                            {{ product.minimum_stock }}
+                        </td>
+
+                        <td>
+
+                            <span class="status-badge danger">
+                                Low Stock
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td
+                            colspan="5"
+                            class="text-center py-5">
+
+                            No low-stock products.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

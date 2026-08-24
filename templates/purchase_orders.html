@@ -1,0 +1,473 @@
+{% extends "base.html" %}
+
+{% block title %}Purchase Orders | Inventrax{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-lg-5">
+
+    <div class="page-header">
+
+        <div>
+
+            <span class="eyebrow">
+                PROCUREMENT
+            </span>
+
+            <h1>Purchase Orders</h1>
+
+            <p>
+                Track purchasing activity and incoming inventory.
+            </p>
+
+        </div>
+
+        <button
+            class="btn btn-primary rounded-pill"
+            data-bs-toggle="modal"
+            data-bs-target="#purchaseModal">
+
+            <i class="bi bi-plus-lg me-2"></i>
+            New Order
+
+        </button>
+
+    </div>
+
+
+    <!-- SEARCH -->
+
+    <form class="search-panel" method="get">
+
+        <div class="search-box">
+
+            <i class="bi bi-search"></i>
+
+            <input
+                name="q"
+                value="{{ search }}"
+                type="search"
+                placeholder="Search supplier, product or order status...">
+
+        </div>
+
+    </form>
+
+
+    <!-- PURCHASE TABLE -->
+
+    <div class="data-card">
+
+        <div class="table-responsive">
+
+            <table class="table modern-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Supplier</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for order in orders %}
+
+                    <tr>
+
+                        <td>
+                            {{ order.supplier_name }}
+                        </td>
+
+                        <td>
+                            {{ order.product_name }}
+                        </td>
+
+                        <td>
+                            {{ order.quantity }}
+                        </td>
+
+                        <td>
+                            {{ order.unit_price|money }}
+                        </td>
+
+                        <td>
+                            {{ order.total_amount|money }}
+                        </td>
+
+                        <td>
+
+                            {% if order.status == "Received" %}
+
+                            <span class="status-badge success">
+                                Received
+                            </span>
+
+                            {% elif order.status == "Cancelled" %}
+
+                            <span class="status-badge danger">
+                                Cancelled
+                            </span>
+
+                            {% else %}
+
+                            <div class="d-flex align-items-center gap-2">
+
+                                <span class="status-badge warning">
+                                    Pending
+                                </span>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-primary rounded-pill update-purchase-btn"
+                                    data-id="{{ order.id }}"
+                                    data-supplier="{{ order.supplier_name }}"
+                                    data-product="{{ order.product_name }}"
+                                    data-quantity="{{ order.quantity }}"
+                                    data-price="{{ order.unit_price }}">
+
+                                    Update
+
+                                </button>
+
+                            </div>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ order.order_date|date_time }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td
+                            colspan="7"
+                            class="text-center py-5">
+
+                            No purchase orders found.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- NEW PURCHASE MODAL -->
+
+<div
+    class="modal fade"
+    id="purchaseModal"
+    tabindex="-1">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content dark-modal">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    New Purchase Order
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <form id="purchaseForm">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label>
+                                Supplier
+                            </label>
+
+                            <input
+                                id="purchaseSupplier"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label>
+                                Product
+                            </label>
+
+                            <input
+                                id="purchaseProduct"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label>
+                                Quantity
+                            </label>
+
+                            <input
+                                id="purchaseQuantity"
+                                type="number"
+                                min="1"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label>
+                                Unit Price
+                            </label>
+
+                            <input
+                                id="purchasePrice"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label>
+                                Total
+                            </label>
+
+                            <input
+                                id="purchaseTotal"
+                                class="form-control"
+                                readonly>
+
+                        </div>
+
+
+                        <div class="col-md-12">
+
+                            <label>
+                                Status
+                            </label>
+
+                            <select
+                                id="purchaseStatus"
+                                class="form-select">
+
+                                <option value="Pending">
+                                    Pending
+                                </option>
+
+                                <option value="Received">
+                                    Received
+                                </option>
+
+                                <option value="Cancelled">
+                                    Cancelled
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer px-0 pb-0 mt-4">
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary rounded-pill"
+                            data-bs-dismiss="modal">
+
+                            Cancel
+
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary rounded-pill">
+
+                            Save Order
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- UPDATE PURCHASE STATUS MODAL -->
+
+<div
+    class="modal fade"
+    id="updatePurchaseModal"
+    tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content dark-modal">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Update Purchase Order
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <form id="updatePurchaseForm">
+
+                    <input
+                        type="hidden"
+                        id="updatePurchaseId">
+
+                    <div class="mb-3">
+
+                        <label>
+                            Supplier
+                        </label>
+
+                        <input
+                            id="updatePurchaseSupplier"
+                            class="form-control"
+                            readonly>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label>
+                            Product
+                        </label>
+
+                        <input
+                            id="updatePurchaseProduct"
+                            class="form-control"
+                            readonly>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label>
+                            Quantity
+                        </label>
+
+                        <input
+                            id="updatePurchaseQuantity"
+                            class="form-control"
+                            readonly>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label>
+                            Status
+                        </label>
+
+                        <select
+                            id="updatePurchaseStatus"
+                            class="form-select"
+                            required>
+
+                            <option value="Received">
+                                Received
+                            </option>
+
+                            <option value="Cancelled">
+                                Cancelled
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0">
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary rounded-pill"
+                            data-bs-dismiss="modal">
+
+                            Cancel
+
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary rounded-pill">
+
+                            Update Order
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

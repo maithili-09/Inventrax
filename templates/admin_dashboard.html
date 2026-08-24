@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | Inventrax{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-lg-5">
+
+    <div class="page-header">
+
+        <div>
+
+            <span class="eyebrow">
+                SYSTEM ADMINISTRATION
+            </span>
+
+            <h1>
+                Admin Control Center
+            </h1>
+
+            <p>
+                Monitor users, inventory, suppliers,
+                purchases and sales across the entire system.
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('admin_users_page') }}"
+            class="btn btn-primary rounded-pill">
+
+            <i class="bi bi-people me-2"></i>
+            Manage Users
+
+        </a>
+
+    </div>
+
+
+    <!-- ADMIN STATISTICS -->
+
+    <div class="row g-4">
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="admin-stat">
+
+                <i class="bi bi-people"></i>
+
+                <span>
+                    Total Users
+                </span>
+
+                <strong>
+                    {{ stats.total_users }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="admin-stat">
+
+                <i class="bi bi-box-seam"></i>
+
+                <span>
+                    Total Products
+                </span>
+
+                <strong>
+                    {{ stats.total_products }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="admin-stat">
+
+                <i class="bi bi-currency-rupee"></i>
+
+                <span>
+                    Inventory Value
+                </span>
+
+                <strong>
+                    {{ stats.inventory_value|money }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="admin-stat danger-stat">
+
+                <i class="bi bi-exclamation-circle"></i>
+
+                <span>
+                    Low Stock
+                </span>
+
+                <strong>
+                    {{ stats.low_stock }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="admin-stat">
+
+                <i class="bi bi-truck"></i>
+
+                <span>
+                    Suppliers
+                </span>
+
+                <strong>
+                    {{ stats.suppliers }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="admin-stat">
+
+                <i class="bi bi-receipt"></i>
+
+                <span>
+                    Purchase Orders
+                </span>
+
+                <strong>
+                    {{ stats.orders }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="admin-stat">
+
+                <i class="bi bi-cart-check"></i>
+
+                <span>
+                    Total Sales
+                </span>
+
+                <strong>
+                    {{ stats.sales }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="admin-stat">
+
+                <i class="bi bi-graph-up-arrow"></i>
+
+                <span>
+                    Total Revenue
+                </span>
+
+                <strong>
+                    {{ stats.revenue|money }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- RECENT USERS + SALES -->
+
+    <div class="row g-4 mt-2">
+
+
+        <!-- RECENT USERS -->
+
+        <div class="col-lg-6">
+
+            <div class="data-card">
+
+                <div class="card-title-row">
+
+                    <h4>
+                        Recent Users
+                    </h4>
+
+                    <a href="{{ url_for('admin_users_page') }}">
+                        View All
+                    </a>
+
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="table modern-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Email
+                                </th>
+
+                                <th>
+                                    Registered
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for user in recent_users %}
+
+                            <tr>
+
+                                <td>
+                                    {{ user.email }}
+                                </td>
+
+                                <td>
+                                    {{ user.created_at|date_time }}
+                                </td>
+
+                                <td>
+                                    {{ user.status }}
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+
+                                <td colspan="3">
+                                    No users found.
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RECENT SALES -->
+
+        <div class="col-lg-6">
+
+            <div class="data-card">
+
+                <div class="card-title-row">
+
+                    <h4>
+                        Recent Sales
+                    </h4>
+
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="table modern-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    User
+                                </th>
+
+                                <th>
+                                    Product
+                                </th>
+
+                                <th>
+                                    Total
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for sale in recent_sales %}
+
+                            <tr>
+
+                                <td>
+                                    {{ sale.email }}
+                                </td>
+
+                                <td>
+                                    {{ sale.product_name }}
+                                </td>
+
+                                <td>
+                                    {{ sale.total_amount|money }}
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+
+                                <td colspan="3">
+                                    No sales found.
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- LOW STOCK -->
+
+    <div class="data-card mt-4">
+
+        <div class="card-title-row">
+
+            <h4>
+                System-wide Low Stock
+            </h4>
+
+            <span class="status-badge danger">
+                Attention
+            </span>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table modern-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            User
+                        </th>
+
+                        <th>
+                            Product
+                        </th>
+
+                        <th>
+                            Quantity
+                        </th>
+
+                        <th>
+                            Minimum
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in low_stock_items %}
+
+                    <tr>
+
+                        <td>
+                            {{ item.email }}
+                        </td>
+
+                        <td>
+                            {{ item.product_name }}
+                        </td>
+
+                        <td>
+                            {{ item.quantity }}
+                        </td>
+
+                        <td>
+                            {{ item.minimum_stock }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="4">
+                            No low-stock products.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

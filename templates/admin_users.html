@@ -1,0 +1,655 @@
+{% extends "base.html" %}
+
+{% block title %}User Management | Inventrax{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-lg-5">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+
+        <div>
+            <span class="eyebrow">ADMINISTRATION</span>
+
+            <h1>User Management</h1>
+
+            <p>
+                Select a registered user to inspect their complete Inventrax activity.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- USER SEARCH -->
+    <form class="search-panel" method="get">
+
+        <div class="search-box">
+
+            <i class="bi bi-search"></i>
+
+            <input
+                name="q"
+                value="{{ search }}"
+                type="search"
+                placeholder="Search users by email..."
+            >
+
+        </div>
+
+    </form>
+
+
+    <div class="row g-4">
+
+
+        <!-- =====================================================
+             REGISTERED USERS
+             ===================================================== -->
+
+        <div class="col-xl-4">
+
+            <div class="data-card">
+
+                <div class="card-title-row">
+
+                    <h4>Registered Users</h4>
+
+                    <span>
+                        {{ users|length }} users
+                    </span>
+
+                </div>
+
+
+                <div class="user-list">
+
+                    {% for user in users %}
+
+                    <a
+                        class="user-list-item d-block text-decoration-none"
+                        href="/admin/users?q={{ search|urlencode }}&user_id={{ user.id }}"
+                    >
+
+                        <strong>
+                            {{ user.email }}
+                        </strong>
+
+                        <small>
+                            {{ user.status }}
+                            · {{ user.products }} products
+                            · {{ user.orders }} orders
+                            · {{ user.sales }} sales
+                        </small>
+
+                    </a>
+
+                    {% else %}
+
+                    <p class="mb-0">
+                        No users found.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =====================================================
+             SELECTED USER DETAILS
+             ===================================================== -->
+
+        <div class="col-xl-8">
+
+            <div class="data-card user-detail-panel">
+
+
+                {% if selected %}
+
+
+                <!-- USER INFORMATION -->
+
+                <div class="card-title-row">
+
+                    <div>
+
+                        <h4>
+                            {{ selected.email }}
+                        </h4>
+
+                        <p class="mb-0">
+                            Role: {{ selected.role }}
+                            · Status: {{ selected.status }}
+                        </p>
+
+                    </div>
+
+                    <span class="status-badge success">
+                        Active Account
+                    </span>
+
+                </div>
+
+
+                <hr>
+
+
+                <!-- =================================================
+                     PRODUCTS
+                     ================================================= -->
+
+                <h5 class="mt-3 mb-3">
+                    <i class="bi bi-box-seam me-2"></i>
+                    Products
+                </h5>
+
+
+                <div class="table-responsive">
+
+                    <table class="table modern-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Product</th>
+
+                                <th>Category</th>
+
+                                <th>Quantity</th>
+
+                                <th>Price</th>
+
+                                <th>Minimum</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for item in selected.products_data %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ item.product_name }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ item.category }}
+                                </td>
+
+                                <td>
+                                    {{ item.quantity }}
+                                </td>
+
+                                <td>
+                                    {{ item.price|money }}
+                                </td>
+
+                                <td>
+                                    {{ item.minimum_stock }}
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+
+                                <td
+                                    colspan="5"
+                                    class="text-center py-4"
+                                >
+                                    No products found.
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     SUPPLIERS
+                     ================================================= -->
+
+                <h5 class="mt-5 mb-3">
+
+                    <i class="bi bi-truck me-2"></i>
+
+                    Suppliers
+
+                </h5>
+
+
+                <div class="table-responsive">
+
+                    <table class="table modern-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Supplier</th>
+
+                                <th>Contact Person</th>
+
+                                <th>Email</th>
+
+                                <th>Phone</th>
+
+                                <th>Address</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for supplier in selected.suppliers_data %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ supplier.supplier_name }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ supplier.contact_person }}
+                                </td>
+
+                                <td>
+                                    {{ supplier.email }}
+                                </td>
+
+                                <td>
+                                    {{ supplier.phone }}
+                                </td>
+
+                                <td>
+                                    {{ supplier.address }}
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+
+                                <td
+                                    colspan="5"
+                                    class="text-center py-4"
+                                >
+                                    No suppliers found.
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     PURCHASE ORDERS
+                     ================================================= -->
+
+                <h5 class="mt-5 mb-3">
+
+                    <i class="bi bi-receipt me-2"></i>
+
+                    Purchase Orders
+
+                </h5>
+
+
+                <div class="table-responsive">
+
+                    <table class="table modern-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Supplier</th>
+
+                                <th>Product</th>
+
+                                <th>Quantity</th>
+
+                                <th>Unit Price</th>
+
+                                <th>Total</th>
+
+                                <th>Status</th>
+
+                                <th>Date & Time</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for order in selected.orders_data %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ order.supplier_name }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ order.product_name }}
+                                </td>
+
+                                <td>
+                                    {{ order.quantity }}
+                                </td>
+
+                                <td>
+                                    {{ order.unit_price|money }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ order.total_amount|money }}
+                                    </strong>
+                                </td>
+
+                                <td>
+
+                                    <span
+                                        class="status-badge
+                                        {% if order.status == 'Received' %}
+                                            success
+                                        {% elif order.status == 'Cancelled' %}
+                                            danger
+                                        {% else %}
+                                            warning
+                                        {% endif %}"
+                                    >
+                                        {{ order.status }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+                                    {{ order.order_date|date_time }}
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+
+                                <td
+                                    colspan="7"
+                                    class="text-center py-4"
+                                >
+                                    No purchase orders found.
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     SALES
+                     ================================================= -->
+
+                <h5 class="mt-5 mb-3">
+
+                    <i class="bi bi-cart-check me-2"></i>
+
+                    Sales
+
+                </h5>
+
+
+                <div class="table-responsive">
+
+                    <table class="table modern-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Product</th>
+
+                                <th>Quantity</th>
+
+                                <th>Unit Price</th>
+
+                                <th>Total Amount</th>
+
+                                <th>Date & Time</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for sale in selected.sales_data %}
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>
+                                        {{ sale.product_name }}
+                                    </strong>
+
+                                </td>
+
+                                <td>
+                                    {{ sale.quantity }}
+                                </td>
+
+                                <td>
+                                    {{ sale.unit_price|money }}
+                                </td>
+
+                                <td>
+
+                                    <strong>
+                                        {{ sale.total_amount|money }}
+                                    </strong>
+
+                                </td>
+
+                                <td>
+                                    {{ sale.sale_date|date_time }}
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+
+                                <td
+                                    colspan="5"
+                                    class="text-center py-4"
+                                >
+                                    No sales records found.
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     LOW STOCK
+                     ================================================= -->
+
+                <h5 class="mt-5 mb-3">
+
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+
+                    Low Stock
+
+                </h5>
+
+
+                <div class="table-responsive">
+
+                    <table class="table modern-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Product</th>
+
+                                <th>Category</th>
+
+                                <th>Current Quantity</th>
+
+                                <th>Minimum Stock</th>
+
+                                <th>Status</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for item in selected.low_stock %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ item.product_name }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ item.category }}
+                                </td>
+
+                                <td>
+                                    {{ item.quantity }}
+                                </td>
+
+                                <td>
+                                    {{ item.minimum_stock }}
+                                </td>
+
+                                <td>
+
+                                    <span class="status-badge danger">
+                                        Low Stock
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+
+                                <td
+                                    colspan="5"
+                                    class="text-center py-4"
+                                >
+                                    No low-stock products.
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                {% else %}
+
+
+                <!-- =================================================
+                     NO USER SELECTED
+                     ================================================= -->
+
+                <div class="empty-state">
+
+                    <i class="bi bi-person-vcard"></i>
+
+                    <h4>
+                        Select a user
+                    </h4>
+
+                    <p>
+                        Choose a registered user from the list
+                        to view their complete account activity.
+                    </p>
+
+                </div>
+
+
+                {% endif %}
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

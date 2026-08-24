@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block title %}Reports | Inventrax{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-lg-5">
+
+    <div class="page-header">
+
+        <div>
+
+            <span class="eyebrow">
+                BUSINESS INTELLIGENCE
+            </span>
+
+            <h1>Reports</h1>
+
+            <p>
+                Analyze sales and purchase activity across
+                a selected date range.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- DATE FILTER -->
+
+    <form
+        class="report-filter"
+        method="get">
+
+        <div>
+
+            <label>
+                From Date
+            </label>
+
+            <input
+                name="from_date"
+                value="{{ from_date }}"
+                type="date"
+                class="form-control">
+
+        </div>
+
+
+        <div>
+
+            <label>
+                To Date
+            </label>
+
+            <input
+                name="to_date"
+                value="{{ to_date }}"
+                type="date"
+                class="form-control">
+
+        </div>
+
+
+        <div>
+
+            <button
+                class="btn btn-primary rounded-pill">
+
+                <i class="bi bi-bar-chart-line me-2"></i>
+                Generate Report
+
+            </button>
+
+        </div>
+
+    </form>
+
+
+    <!-- SUMMARY -->
+
+    <div class="row g-4 mt-1">
+
+        <div class="col-md-4">
+
+            <div class="metric-card">
+
+                <span>
+                    Total Sales
+                </span>
+
+                <strong>
+                    {{ sales_summary.total_sales }}
+                </strong>
+
+                <small>
+                    Selected period
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="metric-card">
+
+                <span>
+                    Sales Revenue
+                </span>
+
+                <strong>
+                    {{ sales_summary.revenue|money }}
+                </strong>
+
+                <small>
+                    Selected period
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="metric-card">
+
+                <span>
+                    Purchase Orders
+                </span>
+
+                <strong>
+                    {{ purchase_summary.total_orders }}
+                </strong>
+
+                <small>
+                    Selected period
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SALES RECORDS -->
+
+    <div class="data-card mt-4">
+
+        <div class="card-title-row">
+
+            <h4>
+                Sales Records
+            </h4>
+
+            <span>
+                {{ from_date }} to {{ to_date }}
+            </span>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table modern-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Total</th>
+                        <th>Date</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for sale in sales_records %}
+
+                    <tr>
+
+                        <td>
+                            {{ sale.product_name }}
+                        </td>
+
+                        <td>
+                            {{ sale.quantity }}
+                        </td>
+
+                        <td>
+                            {{ sale.unit_price|money }}
+                        </td>
+
+                        <td>
+                            {{ sale.total_amount|money }}
+                        </td>
+
+                        <td>
+                            {{ sale.sale_date|date_time }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td
+                            colspan="5"
+                            class="text-center py-5">
+
+                            No sales for this period.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- PURCHASE RECORDS -->
+
+    <div class="data-card mt-4">
+
+        <div class="card-title-row">
+
+            <h4>
+                Purchase Records
+            </h4>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table modern-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Supplier</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for order in purchase_records %}
+
+                    <tr>
+
+                        <td>
+                            {{ order.supplier_name }}
+                        </td>
+
+                        <td>
+                            {{ order.product_name }}
+                        </td>
+
+                        <td>
+                            {{ order.quantity }}
+                        </td>
+
+                        <td>
+                            {{ order.total_amount|money }}
+                        </td>
+
+                        <td>
+                            {{ order.status }}
+                        </td>
+
+                        <td>
+                            {{ order.order_date|date_time }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td
+                            colspan="6"
+                            class="text-center py-5">
+
+                            No purchases for this period.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
